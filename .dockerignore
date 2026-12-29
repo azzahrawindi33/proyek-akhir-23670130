@@ -1,0 +1,6 @@
+.env
+.git
+database
+client
+*.md
+**/.env

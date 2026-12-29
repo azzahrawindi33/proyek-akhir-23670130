@@ -1,0 +1,973 @@
+openapi: 3.0.3
+info:
+  title: CRM Pelanggan API
+  version: 1.0.0
+  description: |
+    Az Zahra Windi Puspa Aji Pertiwi - 23670130
+
+    | Aksi | admin | sales | pelanggan |
+    |---|---|---|---|
+    | Lihat pelanggan | semua | semua | miliknya |
+    | Tambah/ubah pelanggan | ya | ya | tidak |
+    | Hapus pelanggan | ya | tidak | tidak |
+    | Lihat interaksi | semua | semua | miliknya |
+    | Tambah interaksi | ya | ya | keluhan sendiri |
+    | Ubah interaksi | semua | buatannya | buatannya |
+    | Hapus interaksi | semua | tidak | buatannya |
+    | Kelola akun/role, log | ya | tidak | tidak |
+servers:
+- url: ..
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+- bearerAuth: []
+paths:
+  /:
+    get:
+      tags:
+      - Umum
+      summary: Cek server
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                pesan: API Pelanggan aktif
+      security: []
+  /auth/register:
+    post:
+      tags:
+      - Auth
+      summary: Daftar akun (role otomatis pelanggan)
+      responses:
+        '201':
+          description: Dibuat
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                  id: 4
+                  username: rina1
+                  role: pelanggan
+        '409':
+          description: Data kembar
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data kembar
+        '422':
+          description: Data tidak valid
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data tidak valid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - nama
+              - username
+              - email
+              - password
+              properties:
+                nama:
+                  type: string
+                  example: Rina
+                username:
+                  type: string
+                  example: rina1
+                email:
+                  type: string
+                  example: rina@mail.com
+                password:
+                  type: string
+                  example: rahasia123
+      security: []
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Login, mendapat JWT (1 jam)
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                token: eyJ...
+                tipe: Bearer
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '422':
+          description: Data tidak valid
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data tidak valid
+        '429':
+          description: Terlalu banyak request
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Terlalu banyak request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - username
+              - password
+              properties:
+                username:
+                  type: string
+                  example: admin
+                password:
+                  type: string
+                  example: Admin12345
+      security: []
+  /auth/me:
+    get:
+      tags:
+      - Auth
+      summary: Akun yang sedang login
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                  id: 1
+                  username: admin
+                  role: admin
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+  /users:
+    get:
+      tags:
+      - Pengguna (admin)
+      summary: Daftar akun
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                - id: 1
+                  username: admin
+                  role: admin
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+  /users/{id}/role:
+    patch:
+      tags:
+      - Pengguna (admin)
+      summary: Ubah role
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                pesan: Role diubah
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Tidak ditemukan
+        '422':
+          description: Data tidak valid
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data tidak valid
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - role
+              properties:
+                role:
+                  type: string
+                  example: sales
+  /pelanggan:
+    get:
+      tags:
+      - Pelanggan
+      summary: 'Daftar (pelanggan: miliknya saja)'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                - kode_pelanggan: PLG-010
+                  nama: Rina
+                  no_hp: 081234567890
+                  kota: Kendal
+                  email: rina@mail.com
+                meta:
+                  page: 1
+                  limit: 10
+                  total: 1
+        '400':
+          description: Parameter salah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Parameter salah
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        schema:
+          type: integer
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: sort
+        in: query
+        schema:
+          type: string
+    post:
+      tags:
+      - Pelanggan
+      summary: Tambah (admin, sales)
+      responses:
+        '201':
+          description: Dibuat
+          content:
+            application/json:
+              example:
+                status: sukses
+                id: 10
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '409':
+          description: Data kembar
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data kembar
+        '422':
+          description: Data tidak valid
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data tidak valid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kode_pelanggan
+              - nama
+              - no_hp
+              - kota
+              - email
+              properties:
+                kode_pelanggan:
+                  type: string
+                  example: PLG-010
+                nama:
+                  type: string
+                  example: Rina
+                no_hp:
+                  type: string
+                  example: 081234567890
+                kota:
+                  type: string
+                  example: Kendal
+                email:
+                  type: string
+                  example: rina@mail.com
+  /pelanggan/{id}:
+    get:
+      tags:
+      - Pelanggan
+      summary: Detail
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                  kode_pelanggan: PLG-010
+                  nama: Rina
+                  no_hp: 081234567890
+                  kota: Kendal
+                  email: rina@mail.com
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Tidak ditemukan
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      tags:
+      - Pelanggan
+      summary: Ubah (admin, sales)
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                pesan: Data diubah
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Tidak ditemukan
+        '409':
+          description: Data kembar
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data kembar
+        '422':
+          description: Data tidak valid
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data tidak valid
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - kode_pelanggan
+              - nama
+              - no_hp
+              - kota
+              - email
+              properties:
+                kode_pelanggan:
+                  type: string
+                  example: PLG-010
+                nama:
+                  type: string
+                  example: Rina
+                no_hp:
+                  type: string
+                  example: 081234567890
+                kota:
+                  type: string
+                  example: Kendal
+                email:
+                  type: string
+                  example: rina@mail.com
+    delete:
+      tags:
+      - Pelanggan
+      summary: Hapus (admin)
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                pesan: Data dihapus
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Tidak ditemukan
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /pelanggan/{id}/lokasi:
+    get:
+      tags:
+      - API pihak ketiga
+      summary: Koordinat kota (Nominatim OpenStreetMap)
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                sumber: OpenStreetMap
+                data:
+                  kota: Semarang
+                  lat: -6.99
+                  lon: 110.42
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Tidak ditemukan
+        '422':
+          description: Data tidak valid
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data tidak valid
+        '503':
+          description: API luar tidak tersedia
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: API luar tidak tersedia
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /interaksi:
+    get:
+      tags:
+      - Interaksi
+      summary: 'Daftar (pelanggan: miliknya saja)'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                - pelanggan_id: 1
+                  jenis: keluhan
+                  catatan: Pesanan terlambat
+                meta:
+                  page: 1
+                  limit: 10
+                  total: 1
+        '400':
+          description: Parameter salah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Parameter salah
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        schema:
+          type: integer
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: sort
+        in: query
+        schema:
+          type: string
+    post:
+      tags:
+      - Interaksi
+      summary: Tambah (pelanggan hanya keluhan untuk dirinya)
+      responses:
+        '201':
+          description: Dibuat
+          content:
+            application/json:
+              example:
+                status: sukses
+                id: 3
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '422':
+          description: Data tidak valid
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data tidak valid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - pelanggan_id
+              - jenis
+              - catatan
+              properties:
+                pelanggan_id:
+                  type: integer
+                  example: 1
+                jenis:
+                  type: string
+                  example: keluhan
+                catatan:
+                  type: string
+                  example: Pesanan terlambat
+  /interaksi/{id}:
+    get:
+      tags:
+      - Interaksi
+      summary: Detail
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                  pelanggan_id: 1
+                  jenis: keluhan
+                  catatan: Pesanan terlambat
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Tidak ditemukan
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      tags:
+      - Interaksi
+      summary: Ubah (admin atau pembuatnya)
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                pesan: Interaksi diubah
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Tidak ditemukan
+        '422':
+          description: Data tidak valid
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Data tidak valid
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - jenis
+              - catatan
+              properties:
+                jenis:
+                  type: string
+                  example: keluhan
+                catatan:
+                  type: string
+                  example: Sudah diterima
+    delete:
+      tags:
+      - Interaksi
+      summary: Hapus (admin, atau pelanggan pembuatnya)
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                pesan: Interaksi dihapus
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+        '404':
+          description: Tidak ditemukan
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Tidak ditemukan
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /logs:
+    get:
+      tags:
+      - Log (admin)
+      summary: Catatan request
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                - method: GET
+                  path: /pelanggan
+                  status: 200
+                  durasi_ms: 5
+        '400':
+          description: Parameter salah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Parameter salah
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '403':
+          description: Akses ditolak
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Akses ditolak
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: integer
+      - name: username
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        schema:
+          type: integer
+  /wilayah/provinsi:
+    get:
+      tags:
+      - API pihak ketiga
+      summary: Provinsi (emsifa)
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                sumber: emsifa.com
+                data:
+                - id: '33'
+                  nama: Jawa Tengah
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '503':
+          description: API luar tidak tersedia
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: API luar tidak tersedia
+  /wilayah/kota/{id}:
+    get:
+      tags:
+      - API pihak ketiga
+      summary: Kota/kabupaten per provinsi (emsifa)
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              example:
+                status: sukses
+                data:
+                - id: '3324'
+                  nama: Kabupaten Kendal
+        '401':
+          description: Token/kredensial tidak sah
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: Token/kredensial tidak sah
+        '503':
+          description: API luar tidak tersedia
+          content:
+            application/json:
+              example:
+                status: error
+                pesan: API luar tidak tersedia
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer

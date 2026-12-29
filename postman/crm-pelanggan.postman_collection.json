@@ -1,0 +1,747 @@
+{
+ "info": {
+  "name": "CRM Pelanggan 23670130",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "token",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "01 Cek server",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+       "pm.collectionVariables.set('acak', Date.now().toString().slice(-8));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "02 Daftar akun",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"nama\":\"Tes\",\"username\":\"tes{{acak}}\",\"email\":\"tes{{acak}}@mail.com\",\"password\":\"rahasia123\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "03 Daftar kembar",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/register",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"nama\":\"Tes\",\"username\":\"tes{{acak}}\",\"email\":\"tes{{acak}}@mail.com\",\"password\":\"rahasia123\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "04 Login admin",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"username\": \"admin\", \"password\": \"Admin12345\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+       "pm.collectionVariables.set('token', pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "05 Login sales",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"username\": \"sales\", \"password\": \"Sales12345\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+       "pm.collectionVariables.set('tokenSales', pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "06 Login pelanggan",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"username\": \"budi\", \"password\": \"Budi12345\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+       "pm.collectionVariables.set('tokenPel', pm.response.json().token);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "07 Login salah",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"username\":\"tidakada\",\"password\":\"salah\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "08 Profil saya",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/auth/me",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "09 Tanpa token",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/pelanggan",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 Pelanggan coba lihat akun",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/users",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenPel}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "11 Admin lihat akun",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/users",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+       "const u = pm.response.json().data.find(x => x.username === 'tes' + pm.collectionVariables.get('acak')); pm.collectionVariables.set('userId', u.id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "12 Admin ubah role",
+   "request": {
+    "method": "PATCH",
+    "url": "{{baseUrl}}/users/{{userId}}/role",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"role\":\"sales\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "13 Daftar pelanggan",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/pelanggan?page=1&limit=5&sort=nama",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "14 Tambah pelanggan",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/pelanggan",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"kode_pelanggan\":\"T{{acak}}\",\"nama\":\"Uji\",\"no_hp\":\"081234567890\",\"kota\":\"Kendal\",\"email\":\"uji@mail.com\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+       "pm.collectionVariables.set('pelId', pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "15 Kode kembar",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/pelanggan",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"kode_pelanggan\":\"T{{acak}}\",\"nama\":\"Uji\",\"no_hp\":\"081234567890\",\"kota\":\"Kendal\",\"email\":\"uji@mail.com\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "16 Data tidak valid",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/pelanggan",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 422', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "17 Ubah pelanggan",
+   "request": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/pelanggan/{{pelId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenSales}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"kode_pelanggan\":\"T{{acak}}\",\"nama\":\"Uji\",\"no_hp\":\"081234567890\",\"kota\":\"Kendal\",\"email\":\"uji@mail.com\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "18 Tambah interaksi",
+   "request": {
+    "method": "POST",
+    "url": "{{baseUrl}}/interaksi",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenSales}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"pelanggan_id\":{{pelId}},\"jenis\":\"telepon\",\"catatan\":\"Tes\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+       "pm.collectionVariables.set('intId', pm.response.json().id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "19 Pelanggan akses interaksi orang lain",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/interaksi/{{intId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenPel}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "20 Ubah interaksi",
+   "request": {
+    "method": "PUT",
+    "url": "{{baseUrl}}/interaksi/{{intId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenSales}}"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\"jenis\":\"email\",\"catatan\":\"Diubah\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "21 Hapus interaksi",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/interaksi/{{intId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "22 Lokasi pelanggan",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/pelanggan/{{pelId}}/lokasi",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200/503', () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "23 Daftar provinsi",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/wilayah/provinsi",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200/503', () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "24 Sales coba hapus",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/pelanggan/{{pelId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{tokenSales}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "25 Admin hapus pelanggan",
+   "request": {
+    "method": "DELETE",
+    "url": "{{baseUrl}}/pelanggan/{{pelId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "26 Log admin",
+   "request": {
+    "method": "GET",
+    "url": "{{baseUrl}}/logs?status=403",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ]
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
